@@ -217,7 +217,7 @@ struct VolumeRow: View {
     var body: some View {
         @Bindable var state = appState
         VStack(spacing: 6) {
-            HStack(spacing: 10) {
+            HStack(spacing: 5) {
                 Button {
                     appState.toggleMute()
                 } label: {
@@ -226,6 +226,9 @@ struct VolumeRow: View {
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(appState.muted ? "Unmute" : "Mute")
+
+                volumeButton("Decrease volume by 1", symbol: "minus", step: -1)
+                    .disabled(Int(state.volume) == 0)
 
                 Slider(
                     value: Binding(
@@ -238,6 +241,9 @@ struct VolumeRow: View {
                     }
                 )
                 .accessibilityLabel("Volume")
+
+                volumeButton("Increase volume by 1", symbol: "plus", step: 1)
+                    .disabled(Int(state.volume) == 100)
 
                 Text("\(Int(appState.volume))")
                     .font(.caption.monospacedDigit())
@@ -276,6 +282,21 @@ struct VolumeRow: View {
                 }
             }
         }
+    }
+
+    private func volumeButton(_ title: String, symbol: String, step: Double) -> some View {
+        Button {
+            appState.adjustVolume(by: step)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(appState.selectedGroup == nil)
+        .accessibilityLabel(title)
+        .help(title)
     }
 }
 
